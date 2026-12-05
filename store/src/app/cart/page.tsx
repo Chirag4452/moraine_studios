@@ -12,7 +12,7 @@ export default function CartPage() {
   const { formatPrice } = useCurrency();
 
   return (
-    <div className="w-full min-h-[70vh] py-12 sm:py-16">
+    <div className="bag-shell w-full min-h-[70vh] py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <h1 className="text-3xl font-bold tracking-tight text-black mb-8">
           Shopping Bag ({itemCount})

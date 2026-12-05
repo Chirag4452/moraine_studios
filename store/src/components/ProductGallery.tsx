@@ -132,7 +132,7 @@ export function ProductGallery({ product }: { product: Product }) {
       className={`preview-focus-target relative flex w-full ${product.gallery ? "aspect-square" : "aspect-[4/3]"} snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain bg-[#e6e5e7] scrollbar-hide`}>
       {variants.map((colors, i) => <div key={product.gallery?.[i]?.src ?? i} className="relative h-full w-full shrink-0 snap-center">
         {product.gallery ? requested.has(i) && <ProductVisual product={product} index={i} priority={i === 0} loading="eager"
-          sizes="(max-width: 1023px) calc(100vw - 40px), (max-width: 1400px) 55vw, 760px"
+          sizes="(min-width: 560px) and (max-width: 1023px) and (orientation: landscape) 46vw, (max-width: 1023px) 94vw, (max-width: 1400px) 55vw, 760px"
           onLoad={() => setLoaded(previous => new Set([...Array.from(previous), i]))}
           onError={() => setFailed(previous => new Set([...Array.from(previous), i]))} />
           : <WallpaperSilhouette colors={colors} gradientStyle={GRADIENT_STYLES[i % GRADIENT_STYLES.length]} />}

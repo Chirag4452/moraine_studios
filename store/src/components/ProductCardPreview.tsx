@@ -151,7 +151,7 @@ export function ProductCardPreview({ product, imageSizes, autoPlay = false }: { 
         {Array.from(new Set([active, previous, target, upcoming, ...Array.from(prefetched)])).map(i => i === null ? null : (
           <div key={i} aria-hidden={i !== active}
             className={`absolute inset-0 ${i === active ? "z-10" : i === previous ? "z-0" : "invisible"} ${i === active && previous !== null ? "preview-crossfade" : ""}`}>
-            <ProductVisual product={product} index={i} sizes={imageSizes} loading={i === active ? "lazy" : "eager"}
+            <ProductVisual product={product} index={i} sizes={imageSizes} loading="eager"
               onLoad={() => setLoaded(old => old.has(i) ? old : new Set(old).add(i))}
               onError={() => setFailed(old => new Set(old).add(i))} />
           </div>

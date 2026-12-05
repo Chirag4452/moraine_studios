@@ -161,11 +161,113 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 1024px) {
   .preview-crossfade {
     animation: preview-dissolve 360ms ease-in-out both;
+  }
   }
   @keyframes preview-dissolve {
     from { opacity: 0; }
     to { opacity: 1; }
   }
+}
+
+/* Match the desktop collection's 40/30 spacing at 1440px, with a
+   readable minimum on the cover display and in split windows. */
+@media (width < 1024px) {
+  :root {
+    --shop-inset: max(12px, 2.78vw);
+    --shop-gap: max(12px, 2.08vw);
+  }
+  .store-header > div, .collection-shell, .product-shell {
+    padding-left: max(var(--shop-inset), env(safe-area-inset-left));
+    padding-right: max(var(--shop-inset), env(safe-area-inset-right));
+  }
+  .store-header > div { height: clamp(56px, 7vw, 68px); }
+  .store-header > div > div { gap: clamp(2px, 1vw, 10px); }
+  .store-header > div > div > button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .store-header img { height: clamp(32px, 5.6vw, 40px); width: auto; }
+  .collection-heading { padding-block: clamp(18px, 3.33vw, 36px); }
+  .collection-heading h1 { font-size: clamp(24px, 4vw, 32px); line-height: 1.25; }
+  .collection-toolbar { padding-block: 0; border: 0; }
+  .collection-toolbar button, .collection-toolbar select,
+  .collection-toolbar label:has(input) { min-height: 44px; }
+  .collection-toolbar select { font-size: 16px; }
+  .collection-results { margin-top: 12px; }
+  .collection-grid { gap: max(22px, var(--shop-gap)) var(--shop-gap); }
+  .collection-grid .product-card { min-width: 0; }
+  .collection-grid .product-card-media { border-radius: 6px; }
+  .collection-grid .product-card-info { padding-block: 8px 0; gap: 2px; }
+  .collection-grid .product-card-info > a { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .product-layout { padding-top: var(--shop-gap); gap: max(20px, var(--shop-gap)); }
+  .product-actions { padding-bottom: env(safe-area-inset-bottom); }
+}
+
+@media (width < 560px) {
+  .collection-toolbar { display: grid; grid-template-columns: 1fr auto auto; row-gap: 0; }
+  .collection-toolbar > div:last-child { display: contents; }
+  .collection-toolbar div:has(> label[for="sort-select"]) {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+}
+
+@media (560px <= width < 1024px) and (orientation: landscape) {
+  .product-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collection-heading { padding-block: 14px; }
+}
+
+/* Give short landscape windows the full scrollable height. */
+@media (width < 1024px) and (max-height: 440px) {
+  .store-header { position: relative; }
+  .product-actions { display: none; }
+}
+
+@media (width < 1024px) {
+  .store-header button[aria-label="Account"] {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .checkout-shell :is(input, select, textarea, .text-sm) { font-size: 16px; line-height: 1.5; }
+  .checkout-shell :is(button, summary) { min-height: 44px; }
+}
+
+@media (640px <= width < 1024px) {
+  .store-header > div { height: 72px; }
+  .store-header img { height: 48px; }
+  .store-header :is(button[aria-label], button[aria-expanded]) > svg:not(.lucide-chevron-down) {
+    width: 22px;
+    height: 22px;
+  }
+  .store-header button { min-height: 44px; }
+  .collection-grid .product-card-info > a,
+  .bag-shell :is(.text-xs, .text-sm),
+  .checkout-shell button { font-size: 16px; line-height: 1.4; }
+}
+
+/* Four equal cards with two gaps at the midpoint. The empty track
+   keeps the fold clear even in an incomplete final row. */
+@media (840px <= width < 1024px) and (orientation: landscape) {
+  :root { --shop-inset: 22px; --shop-gap: 16px; }
+  .collection-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr)) 0 repeat(2,minmax(0,1fr));
+  }
+  .collection-grid > :nth-child(4n + 3) { grid-column: 4; }
+  .collection-toolbar :is(button, label, span) { font-size: 15px; }
+  .product-layout, .bag-shell .grid, .checkout-shell > .grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .product-layout, .bag-shell .grid { gap: 32px; }
+  .checkout-shell, .bag-shell > div { padding-inline: var(--shop-inset); }
+  .checkout-shell, .bag-shell { padding-block: 20px; }
+  .checkout-shell > .grid > details { display: none; }
+  .checkout-shell > .grid > aside { display: block; }
+  .checkout-shell > .grid > :is(div,aside) { min-width: 0; padding: 24px; }
 }

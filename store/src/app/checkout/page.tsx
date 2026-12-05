@@ -65,7 +65,7 @@ export default function Checkout() {
     <p className="text-sm">{price(p.price)}</p>
   </div>);
 
-  return <section className="mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:py-16">
+  return <section className="checkout-shell mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:py-16">
     <Link className="mb-6 inline-flex items-center gap-2 text-sm text-neutral-600" href={buy ? "/products/" + buy : "/cart"}><ArrowLeft size={16}/> Back to {buy ? "pack" : "bag"}</Link>
     <div className="grid overflow-hidden rounded-2xl border border-neutral-200 lg:grid-cols-[1.05fr_1fr]">
       <details className="bg-stone-100 px-5 py-4 lg:hidden"><summary className="cursor-pointer text-sm font-semibold">Order summary <span className="float-right">USD {total}</span></summary>{summary}</details>

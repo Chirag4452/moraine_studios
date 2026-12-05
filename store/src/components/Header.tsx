@@ -46,7 +46,7 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-white border-b border-neutral-200">
+      <header className="store-header sticky top-0 z-40 w-full bg-white border-b border-neutral-200">
         <div className={`${pathname?.startsWith("/collections/") ? "collection-shell collection-header" : ""} max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 h-[60px] flex items-center justify-between`}>
           {/* Left: Logo + Nav */}
           <div className="flex items-center gap-8">
@@ -68,6 +68,7 @@ export function Header() {
               <Image
                 src="/brand/moraine-studio-header-v1.png"
                 alt=""
+                sizes="(max-width: 639px) 108px, (max-width: 1023px) 144px, 120px"
                 width={2172}
                 height={724}
                 priority

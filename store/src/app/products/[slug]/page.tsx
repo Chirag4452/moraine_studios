@@ -60,9 +60,9 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
 
   return (
     <div className="w-full">
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10">
+      <div className="product-shell max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10">
         {/* ========== PRODUCT SHOWCASE — TWO COLUMNS ========== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 pt-6 pb-12 items-start">
+        <div className="product-layout grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 pt-6 pb-12 items-start">
 
           {/* ---- LEFT COLUMN: Image Gallery ---- */}
           <div className="lg:col-span-7 min-w-0">
@@ -198,11 +198,11 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
 
       {/* ========== STICKY BOTTOM BAR ========== */}
       <div
-        className={`fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-neutral-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]
+        className={`product-actions fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-neutral-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]
           transition-all duration-300 ease-[cubic-bezier(0.33,1,0.68,1)]
           ${showStickyBar ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"}`}
       >
-        <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 py-3 flex items-center justify-between gap-4">
+        <div className="product-shell max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 py-3 flex items-center justify-between gap-4">
           {/* Product info */}
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 shrink-0 overflow-hidden bg-[#f0f0f0] rounded">

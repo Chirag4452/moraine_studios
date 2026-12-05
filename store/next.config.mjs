@@ -43,7 +43,7 @@ const nextConfig = {
           },
           {
             key: 'X-Frame-Options',
-            value: 'DENY',
+            value: process.env.NODE_ENV === 'development' && process.env.MORAINE_LOCAL_DEV === '1' ? 'SAMEORIGIN' : 'DENY',
           },
           {
             key: 'X-Content-Type-Options',
