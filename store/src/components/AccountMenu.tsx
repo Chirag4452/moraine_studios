@@ -12,6 +12,13 @@ export function AccountMenu() {
   const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    if (new URLSearchParams(location.hash.slice(1)).has("access_token") &&
+        process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+      authClient();
+    }
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const subscription = process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
       ? authClient().auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session))).data.subscription

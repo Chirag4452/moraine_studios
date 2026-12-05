@@ -4,7 +4,7 @@ import { authClient } from "@/lib/account-client";
 
 type Order = { id: string; created_at: string; receipt_sent_at: string | null; items: {slug: string; title: string}[] };
 
-export function Orders({ userId, orderId }: { userId: string; orderId?: string }) {
+export function Orders({ userId, orderId, receipts }: { receipts?: boolean; userId: string; orderId?: string }) {
   const [rows, setRows] = useState<Order[]>();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -47,10 +47,13 @@ export function Orders({ userId, orderId }: { userId: string; orderId?: string }
     {rows?.map(order => <article key={order.id} className="rounded-lg border p-4">
       <h2 className="font-semibold">Demo order · {new Date(order.created_at).toLocaleDateString()}</h2>
       <p className="mb-3 text-sm">No payment taken.</p>
-      {order.items.map(item => <button disabled={busy} className="mb-2 block text-left text-sm underline" key={item.slug}
-        onClick={() => request(order.id, item.slug)}>{item.title} · Download wallpapers</button>)}
+      {order.items.map(item => <div key={item.slug} className="my-4">
+        <p className="mb-2 text-sm font-medium">{item.title}</p>
+        <button disabled={busy} className="w-full rounded-lg bg-neutral-950 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+          aria-label={"Download " + item.title} onClick={() => request(order.id, item.slug)}>Download wallpapers</button>
+      </div>)}
       {order.receipt_sent_at && <p className="text-sm">Confirmation email sent.</p>}
-      {!order.receipt_sent_at && <button disabled={busy} onClick={() => request(order.id)} className="mt-2 text-sm underline">Send confirmation email</button>}
+      {receipts && !order.receipt_sent_at && <button disabled={busy} onClick={() => request(order.id)} className="mt-2 text-sm underline">Email me a receipt</button>}
     </article>)}
   </div>;
 }

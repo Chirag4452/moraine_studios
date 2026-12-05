@@ -17,8 +17,10 @@ const price = (amount: number) => formatCurrencyPrice(amount, usd);
 export default function Checkout() {
   const catalog = useCatalog();
   const { items, removeFromCart, isHydrated } = useCart();
-  const buy = useSearchParams().get("buy");
-  const products = buy !== null ? catalog.filter(p => p.slug === buy) : items.map(i => i.product);
+  const params = useSearchParams();
+  const buy = params.get("buy");
+  const savedPacks = params.getAll("pack");
+  const products = buy !== null ? catalog.filter(p => p.slug === buy) : savedPacks.length ? catalog.filter(p => savedPacks.includes(p.slug)) : items.map(i => i.product);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -71,7 +73,7 @@ export default function Checkout() {
         <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">Checkout preview</p>
         <h1 className="mt-4 text-4xl font-semibold tracking-tight">Review your order</h1>
         <p className="my-4 text-sm text-neutral-600">Private test for iPhone Duo wallpaper packs. No payment will be taken.</p>
-        <Account checkout orders={false}>
+        <Account checkout orders={false} packs={products.map(p => p.slug)}>
           <button onClick={simulate} disabled={busy} className="flex w-full items-center justify-between rounded-lg bg-neutral-950 px-5 py-4 font-semibold text-white disabled:opacity-60">
             {busy ? "Placing order…" : "Place demo order"}<ArrowRight size={19}/>
           </button>

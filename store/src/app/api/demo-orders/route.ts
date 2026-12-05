@@ -60,9 +60,9 @@ async function handle(request: Request) {
       headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json", "Idempotency-Key": "demo-receipt-" + id },
       body: JSON.stringify({
         from: "Moraine Studio <orders@morainestudio.com>", to: [user.email],
-        subject: "Your Moraine Studio demo order",
-        text: ["Demo order · No payment taken", ...items.map(i => i.title), "View your order: " + link].join("\n"),
-        html: '<h1>Your demo order is ready</h1><p>No payment was taken.</p><ul>' + items.map(i => "<li>" + escape(i.title) + "</li>").join("") + '</ul><p><a href="' + escape(link) + '">View my order</a></p><p>Moraine Studio</p>'
+        subject: "Demo order confirmed · Moraine Studio",
+        text: ["Thank you! Your demo order is confirmed. No payment was taken.", "Order " + id, ...items.map(i => i.title), "View your order: " + link].join("\n"),
+        html: '<h1>Demo order confirmed</h1><p>Thank you for choosing Moraine Studio. No payment was taken.</p><p>Order ' + id + '</p><ul>' + items.map(i => "<li>" + escape(i.title) + "</li>").join("") + '</ul><p><a href="' + escape(link) + '">View order and download wallpapers</a></p><p>Moraine Studio</p>'
       })
     }).catch(() => null);
     if (response?.ok) {
