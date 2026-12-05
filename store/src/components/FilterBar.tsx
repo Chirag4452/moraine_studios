@@ -1,15 +1,30 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, BookOpen, Smartphone, Pause, Play } from "lucide-react";
 
 interface FilterBarProps {
+  openView: boolean;
+  paused: boolean;
+  onToggleView: () => void;
+  onTogglePlayback: () => void;
   productCount: number;
   currentSort: string;
   onSortChange: (sort: string) => void;
 }
 
+// Both labels size the same grid cell so toggling never moves adjacent controls.
+function ToggleLabel({ active, on, off }: { active: boolean; on: string; off: string }) {
+  return (
+    <span aria-hidden="true" className="inline-grid text-left whitespace-nowrap">
+      <span className={`col-start-1 row-start-1 ${active ? "" : "invisible"}`}>{on}</span>
+      <span className={`col-start-1 row-start-1 ${active ? "invisible" : ""}`}>{off}</span>
+    </span>
+  );
+}
+
 export function FilterBar({
+  openView, paused, onToggleView, onTogglePlayback,
   productCount,
   currentSort,
   onSortChange,
@@ -17,7 +32,7 @@ export function FilterBar({
   const [availabilityOpen, setAvailabilityOpen] = useState(false);
 
   return (
-    <div className="collection-toolbar w-full flex items-center justify-between py-4 border-b border-neutral-200">
+    <div className="collection-toolbar w-full flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-4 border-b border-neutral-200">
       {/* Left: Availability dropdown */}
       <div className="relative">
         <button
@@ -49,11 +64,22 @@ export function FilterBar({
       </div>
 
       {/* Right: Item count + Sort + Grid toggles */}
-      <div className="flex items-center gap-4">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 sm:gap-x-4">
         {/* Item count */}
         <span className="text-[13px] text-neutral-500 hidden sm:inline">
           {productCount} items
         </span>
+
+        <button type="button" onClick={onToggleView} aria-pressed={openView} aria-label="Open Duo view"
+          className="inline-flex min-h-8 items-center gap-1.5 rounded-sm text-[13px] text-neutral-700 transition-colors hover:text-black focus-visible:outline">
+          {openView ? <BookOpen size={15} /> : <Smartphone size={15} />}
+          <ToggleLabel active={openView} on="Open" off="Closed" />
+        </button>
+        <button type="button" onClick={onTogglePlayback} aria-label={paused ? "Play all previews" : "Pause all previews"}
+          className="inline-flex min-h-8 items-center gap-1.5 rounded-sm text-[13px] text-neutral-700 transition-colors hover:text-black focus-visible:outline">
+          {paused ? <Play size={14} /> : <Pause size={14} />}
+          <ToggleLabel active={paused} on="Play" off="Pause" />
+        </button>
 
         {/* Sort */}
         <div className="flex items-center gap-1.5">

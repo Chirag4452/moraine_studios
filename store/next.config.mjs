@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    NEXT_PUBLIC_SUPABASE_URL: process.env.SUPABASE_URL ?? "",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY ?? "",
+  },
+  distDir: process.env.MORAINE_LOCAL_DEV === "1" ? ".next-local" : ".next",
   reactStrictMode: true,
   poweredByHeader: false,
   images: {

@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { ShoppingBag, Plus } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 import { Product } from "@/data/products";
 import { ProductCardPreview } from "./ProductCardPreview";
 import { ProductVisual } from "./ProductVisual";
@@ -15,6 +17,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, interactivePreview = false, imageSizes, autoPlayPreview = false }: ProductCardProps) {
+  const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const [isHovered, setIsHovered] = useState(false);
 
@@ -29,6 +32,19 @@ export function ProductCard({ product, interactivePreview = false, imageSizes, a
         {interactivePreview ? <ProductCardPreview product={product} imageSizes={imageSizes} autoPlay={autoPlayPreview} /> : <Link href={`/products/${product.slug}`} className="block h-full w-full">
           <ProductVisual product={product} isHovered={isHovered} sizes={imageSizes} />
         </Link>}
+
+        <button
+          type="button"
+          aria-label={`Add ${product.title} to cart`}
+          onClick={() => addToCart(product)}
+          className="card-quick-add absolute bottom-2 right-2 z-20 inline-flex h-11 min-w-11 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <span aria-hidden="true" className="relative">
+            <ShoppingBag size={18} />
+            <Plus size={11} strokeWidth={2.5} className="absolute -bottom-0.5 -right-1 rounded-full bg-white" />
+          </span>
+          <span className="card-quick-add-label">Add</span>
+        </button>
 
         {/* Badges */}
         {product.isBestSeller && (
@@ -56,6 +72,8 @@ export function ProductCard({ product, interactivePreview = false, imageSizes, a
         >
           {product.title}
         </Link>
+
+        {product.summary && <p className="mt-1 text-sm leading-relaxed text-neutral-600">{product.summary}</p>}
 
         <div className="flex items-center gap-2">
           {product.isSale && product.compareAtPrice ? (

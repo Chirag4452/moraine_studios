@@ -4,11 +4,12 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useSearch } from "@/context/SearchContext";
 import { useCurrency } from "@/context/CurrencyContext";
-import { PRODUCTS } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { ProductVisual } from "./ProductVisual";
 import { Search, X, ArrowRight } from "lucide-react";
 
 export function SearchModal() {
+  const products = useCatalog();
   const { isOpen, closeSearch } = useSearch();
   const { formatPrice } = useCurrency();
   const [query, setQuery] = useState("");
@@ -16,8 +17,8 @@ export function SearchModal() {
   const results = useMemo(() => {
     if (!query.trim()) return [];
     const q = query.toLowerCase();
-    return PRODUCTS.filter((p) => p.title.toLowerCase().includes(q));
-  }, [query]);
+    return products.filter((p) => p.title.toLowerCase().includes(q));
+  }, [products, query]);
 
   if (!isOpen) return null;
 

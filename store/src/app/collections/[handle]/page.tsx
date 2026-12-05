@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { PRODUCTS } from "@/data/products";
+import React, { useState, useMemo, useEffect } from "react";
+import { useCatalog } from "@/context/CatalogContext";
 import { FilterBar } from "@/components/FilterBar";
+import { CollectionPreviewContext } from "@/components/ProductCardPreview";
 import { ProductGrid } from "@/components/ProductGrid";
 
 interface CollectionPageProps {
@@ -15,6 +16,16 @@ interface CollectionPageProps {
 }
 
 export default function CollectionPage({ params, searchParams }: CollectionPageProps) {
+  const products = useCatalog();
+  const [openView, setOpenView] = useState(false);
+  const [paused, setPaused] = useState(true);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setPaused(media.matches);
+    apply();
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, []);
   const collectionTitle =
     params.handle === "wallpapers"
       ? "Wallpapers"
@@ -26,7 +37,7 @@ export default function CollectionPage({ params, searchParams }: CollectionPageP
   const [currentSort, setCurrentSort] = useState<string>(searchParams?.sort || "featured");
 
   const sortedProducts = useMemo(() => {
-    const list = [...PRODUCTS];
+    const list = [...products];
 
     switch (currentSort) {
       case "best-selling":
@@ -51,7 +62,7 @@ export default function CollectionPage({ params, searchParams }: CollectionPageP
     }
 
     return list;
-  }, [currentSort]);
+  }, [products, currentSort]);
 
   return (
     <div className="w-full min-h-screen">
@@ -65,6 +76,9 @@ export default function CollectionPage({ params, searchParams }: CollectionPageP
 
         {/* Filter Bar */}
         <FilterBar
+          openView={openView} paused={paused}
+          onToggleView={() => setOpenView(value => !value)}
+          onTogglePlayback={() => setPaused(value => !value)}
           productCount={sortedProducts.length}
           currentSort={currentSort}
           onSortChange={setCurrentSort}
@@ -72,7 +86,9 @@ export default function CollectionPage({ params, searchParams }: CollectionPageP
 
         {/* Product Grid */}
         <div className="collection-results mt-6 mb-16">
-          <ProductGrid products={sortedProducts} />
+          <CollectionPreviewContext.Provider value={{ openView, paused }}>
+            <ProductGrid products={sortedProducts} />
+          </CollectionPreviewContext.Provider>
         </div>
       </div>
     </div>

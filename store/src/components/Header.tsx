@@ -9,7 +9,9 @@ import { useSearch } from "@/context/SearchContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { MobileMenu } from "./MobileMenu";
 import { CurrencyDropdown } from "./CurrencyDropdown";
-import { Search, User, ShoppingBag, Menu } from "lucide-react";
+import { Search, ShoppingBag, Menu } from "lucide-react";
+
+import { AccountMenu } from "./AccountMenu";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -139,12 +141,7 @@ export function Header() {
             </button>
 
             {/* Account */}
-            <button
-              className="p-1.5 text-neutral-700 hover:text-black transition-colors hidden sm:flex"
-              aria-label="Account"
-            >
-              <User className="w-[18px] h-[18px] stroke-[1.5]" />
-            </button>
+            <AccountMenu />
 
             {/* Cart */}
             <button

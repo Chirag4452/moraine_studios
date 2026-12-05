@@ -40,3 +40,5 @@ pnpm-debug.log*
 *.pem
 .vscode/
 .idea/
+
+/.next-local/

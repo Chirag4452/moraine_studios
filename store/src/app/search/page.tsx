@@ -2,20 +2,21 @@
 
 import React, { useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { PRODUCTS } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { ProductCard } from "@/components/ProductCard";
 import { Search } from "lucide-react";
 
 export default function SearchResultsPage() {
+  const products = useCatalog();
   const searchParams = useSearchParams();
   const initialQ = searchParams.get("q") || "";
   const [searchTerm, setSearchTerm] = useState(initialQ);
 
   const filtered = useMemo(() => {
-    if (!searchTerm.trim()) return PRODUCTS;
+    if (!searchTerm.trim()) return products;
     const q = searchTerm.toLowerCase();
-    return PRODUCTS.filter((p) => p.title.toLowerCase().includes(q));
-  }, [searchTerm]);
+    return products.filter((p) => p.title.toLowerCase().includes(q));
+  }, [products, searchTerm]);
 
   return (
     <div className="w-full min-h-screen py-12">

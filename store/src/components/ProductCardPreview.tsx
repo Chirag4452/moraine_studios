@@ -1,143 +1,170 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Product } from "@/data/products";
 import { ProductVisual } from "./ProductVisual";
 
-/** Navigation belongs to this product's images, never to the recommendation row. */
-const PREVIEW_INTERVAL_MS = 500;
+export const CollectionPreviewContext = createContext({ openView: false, paused: false });
+const PREVIEW_INTERVAL_MS = 4000;
+const listeners = new Set<() => void>();
+let beat = 0;
+let timer: number | undefined;
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (timer === undefined) {
+    timer = window.setInterval(() => {
+      beat++;
+      listeners.forEach(notify => notify());
+    }, PREVIEW_INTERVAL_MS);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size) {
+      window.clearInterval(timer);
+      timer = undefined;
+    }
+  };
+}
+
+const idleSubscribe = () => () => {};
+const readBeat = () => beat;
+const initialBeat = () => 0;
 
 export function ProductCardPreview({ product, imageSizes, autoPlay = false }: { product: Product; imageSizes?: string; autoPlay?: boolean }) {
   const count = product.gallery?.length || 1;
   const [active, setActive] = useState(0);
   const area = useRef<HTMLDivElement>(null);
-  const gesture = useRef<{ x: number; y: number; left: number; index: number } | null>(null);
+  const gesture = useRef<{ x: number; y: number } | null>(null);
   const moved = useRef(false);
-  const lastInteraction = useRef(0);
+  const [dragging, setDragging] = useState(false);
+  const [previous, setPrevious] = useState<number | null>(null);
+  const [requested, setRequested] = useState<number | null>(null);
+  const { openView, paused } = useContext(CollectionPreviewContext);
   const [visible, setVisible] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [loaded, setLoaded] = useState<Set<number>>(() => new Set());
   const [failed, setFailed] = useState<Set<number>>(() => new Set());
-  // Failed previews are skipped; a slow image keeps the current render visible.
-  let nextReadyIndex = (active + 1) % count;
-  for (let step = 1; step < count && failed.has(nextReadyIndex); step++) {
-    nextReadyIndex = (nextReadyIndex + 1) % count;
+  function neighbor(from: number, direction: number) {
+    for (let step = 1; step < count; step++) {
+      const index = (from + direction * step + count) % count;
+      if (!failed.has(index)) return index;
+    }
+    return from;
   }
-  const running = autoPlay && count > 1 && visible && pageVisible && !reducedMotion && !paused && !hovered && !focused;
+  const running = autoPlay && visible && pageVisible && !paused && !focused && !dragging;
+  const select = (direction: number) => {
+    const from = requested ?? active;
+    if (autoPlay && indices.length) {
+      const position = indices.indexOf(from);
+      setRequested(indices[(Math.max(0, position) + direction + indices.length) % indices.length]);
+    } else {
+      setRequested(neighbor(from, direction));
+    }
+  };
 
   useEffect(() => {
     if (!autoPlay) return;
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMotion = () => setReducedMotion(media.matches);
     const updateVisibility = () => setPageVisible(!document.hidden);
-    updateMotion(); updateVisibility();
-    media.addEventListener("change", updateMotion);
+    updateVisibility();
     document.addEventListener("visibilitychange", updateVisibility);
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.25 });
     if (area.current) observer.observe(area.current);
     return () => {
-      media.removeEventListener("change", updateMotion);
       document.removeEventListener("visibilitychange", updateVisibility);
       observer.disconnect();
     };
   }, [autoPlay]);
 
+  const tick = useSyncExternalStore(running ? subscribe : idleSubscribe, readBeat, initialBeat);
+  const desiredView = openView || hovered ? "Fully open" : "Closed";
+  const indices = product.gallery?.flatMap((item, index) =>
+    item.view === desiredView && !failed.has(index) ? [index] : []) ?? [];
+  function scheduledIndex(step: number) {
+    return indices.length ? indices[step % indices.length] : step % count;
+  }
+  // Keep the same wallpaper when switching pose while playback is paused.
+  let stationary = active;
+  if (autoPlay && indices.length && !indices.includes(active)) {
+    const paired = product.gallery?.[active]?.view === "Closed" ? active + 1 : active - 1;
+    stationary = indices.includes(paired) ? paired : indices[0];
+  }
+  const target = requested ?? (running ? scheduledIndex(tick) : stationary);
+  const upcoming = running ? scheduledIndex(tick + 1) : null;
+  const [prefetched, setPrefetched] = useState<Set<number>>(() => new Set());
   useEffect(() => {
-    if (!running || !loaded.has(nextReadyIndex) || nextReadyIndex === active) return;
-    const timer = window.setInterval(() => {
-      if (gesture.current || Date.now() - lastInteraction.current < 3000) return;
-      const viewport = area.current;
-      if (!viewport) return;
-      // An immediate cut keeps the 500ms loop crisp and avoids queued slides.
-      viewport.scrollTo({ left: nextReadyIndex * viewport.clientWidth, behavior: "auto" });
-      setActive(nextReadyIndex);
-    }, PREVIEW_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [running, loaded, nextReadyIndex, active]);
-
-  useEffect(() => {
-    const viewport = area.current;
-    if (!viewport) return;
-    const observer = new ResizeObserver(() => {
-      const index = Number(viewport.dataset.active ?? 0);
-      viewport.scrollTo({ left: index * viewport.clientWidth, behavior: "auto" });
+    setPrefetched(old => {
+      if (old.has(target) && (upcoming === null || old.has(upcoming))) return old;
+      const indices = new Set(old).add(target);
+      if (upcoming !== null) indices.add(upcoming);
+      return indices;
     });
-    observer.observe(viewport);
-    return () => observer.disconnect();
-  }, []);
-
-  const select = (index: number) => {
-    lastInteraction.current = Date.now();
-    const next = (index + count) % count;
-    setActive(next);
-    area.current?.scrollTo({ left: next * area.current.clientWidth,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  };
+  }, [target, upcoming]);
+  useEffect(() => {
+    if (loaded.has(target) && target !== active) {
+      setPrevious(active);
+      setActive(target);
+    }
+    if (requested !== null && (loaded.has(target) || failed.has(target))) setRequested(null);
+  }, [target, requested, active, loaded, failed]);
 
   return <div className="group/preview relative h-full w-full"
-    onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+    onPointerEnter={event => {
+      if (event.pointerType !== "mouse") return;
+      setHovered(true);
+
+    }} onPointerLeave={() => setHovered(false)}
     onFocusCapture={() => setFocused(true)}
     onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
-    <div ref={area} data-active={active} aria-label={`${product.title} previews`}
-      onScroll={event => setActive(Math.max(0, Math.min(count - 1, Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))))}
+    <div ref={area} className="relative h-full w-full touch-pan-y overflow-hidden"
       onPointerDown={event => {
-        lastInteraction.current = Date.now();
+        if (!event.isPrimary || event.button !== 0) return;
         moved.current = false;
-        if (count < 2 || !event.isPrimary || event.button !== 0) return;
-        gesture.current = { x: event.clientX, y: event.clientY, left: event.currentTarget.scrollLeft, index: active };
+        setDragging(true);
+        gesture.current = { x: event.clientX, y: event.clientY };
       }}
       onPointerMove={event => {
-        const start = gesture.current;
-        if (!start) return;
-        const dx = event.clientX - start.x;
-        if (Math.abs(dx) > 8 || Math.abs(event.clientY - start.y) > 8) moved.current = true;
-        if (event.pointerType === "mouse" && event.buttons === 1 && Math.abs(dx) > 8) {
+        if (gesture.current && Math.abs(event.clientX - gesture.current.x) > 8) {
+          moved.current = true;
           event.currentTarget.setPointerCapture(event.pointerId);
-          event.currentTarget.style.scrollSnapType = "none";
-          event.currentTarget.scrollLeft = start.left - dx;
         }
       }}
       onPointerUp={event => {
-        lastInteraction.current = Date.now();
-        const start = gesture.current; gesture.current = null;
-        event.currentTarget.style.scrollSnapType = "";
-        if (event.pointerType === "mouse" && start && moved.current) {
-          const dx = event.clientX - start.x;
-          select(Math.abs(dx) > 40 ? Math.max(0, Math.min(count - 1, start.index + (dx < 0 ? 1 : -1))) : start.index);
-        }
+        const start = gesture.current;
+        gesture.current = null;
+        setDragging(false);
+        if (!start) return;
+        const dx = event.clientX - start.x;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(event.clientY - start.y)) select(dx < 0 ? 1 : -1);
       }}
-      onPointerCancel={event => { gesture.current = null; event.currentTarget.style.scrollSnapType = ""; }}
+      onPointerCancel={() => { gesture.current = null; setDragging(false); }}
+      onPointerLeave={() => { if (!moved.current) { gesture.current = null; setDragging(false); } }}
       onDragStart={event => event.preventDefault()}
-      onClickCapture={event => { if (moved.current && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); } }}
-      className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-hide">
-      {Array.from({ length: count }, (_, i) => <Link key={product.gallery?.[i]?.src ?? i} href={`/products/${product.slug}`} draggable={false}
-        tabIndex={i === active ? 0 : -1} aria-label={`View ${product.title}${product.gallery?.[i]?.label ? `: ${product.gallery[i].label}` : ""}`}
-        className="relative block h-full w-full shrink-0 snap-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-neutral-500">
-        <ProductVisual product={product} index={i} sizes={imageSizes ?? "(max-width: 1023px) 45vw, 320px"}
-          loading={i === active || (autoPlay && visible && i === nextReadyIndex) ? "eager" : "lazy"}
-          onLoad={() => setLoaded(previous => new Set([...Array.from(previous), i]))}
-          onError={() => setFailed(previous => new Set([...Array.from(previous), i]))} />
-      </Link>)}
+      onClickCapture={event => { if (moved.current && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); } }}>
+      <Link href={`/products/${product.slug}`} draggable={false}
+        aria-label={`View ${product.title}, ${product.gallery?.[active]?.label ?? "preview"}`}
+        className="relative block h-full w-full focus-visible:outline">
+        {Array.from(new Set([active, previous, target, upcoming, ...Array.from(prefetched)])).map(i => i === null ? null : (
+          <div key={i} aria-hidden={i !== active}
+            className={`absolute inset-0 ${i === active ? "z-10" : i === previous ? "z-0" : "invisible"} ${i === active && previous !== null ? "preview-crossfade" : ""}`}>
+            <ProductVisual product={product} index={i} sizes={imageSizes} loading={i === active ? "lazy" : "eager"}
+              onLoad={() => setLoaded(old => old.has(i) ? old : new Set(old).add(i))}
+              onError={() => setFailed(old => new Set(old).add(i))} />
+          </div>
+        ))}
+      </Link>
     </div>
     {count > 1 && <>
-      {([-1, 1] as const).map(direction => <button key={direction} type="button" onClick={() => select(active + direction)}
+      {([-1, 1] as const).map(direction => <button key={direction} type="button" onClick={() => select(direction)}
         aria-label={`${direction < 0 ? "Previous" : "Next"} preview of ${product.title}`}
         className={`absolute ${direction < 0 ? "left-2" : "right-2"} top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/75 text-neutral-700 md:opacity-0 md:group-hover/preview:opacity-100 md:group-focus-within/preview:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-500 transition-opacity duration-150 motion-reduce:transition-none`}>
         {direction < 0 ? <ChevronLeft size={17} /> : <ChevronRight size={17} />}
       </button>)}
-      {autoPlay && !reducedMotion && <button type="button" onClick={() => setPaused(value => !value)}
-        aria-label={paused ? "Resume automatic previews" : "Pause automatic previews"}
-        aria-pressed={paused}
-        className="absolute bottom-2 left-2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-neutral-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-500">
-        {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
-      </button>}
-      <span className="absolute bottom-2 right-2 rounded-full bg-white/80 px-2 py-1 text-[10px] text-neutral-600">{active + 1} / {count}</span>
+      <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white/80 px-2 py-1 text-[10px] text-neutral-600">{active + 1} / {count}</span>
     </>}
   </div>;
 }

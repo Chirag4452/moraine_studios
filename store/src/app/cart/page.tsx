@@ -8,7 +8,7 @@ import { ProductVisual } from "@/components/ProductVisual";
 import { Plus, Minus, Trash2, ArrowRight, ShieldCheck, ShoppingBag } from "lucide-react";
 
 export default function CartPage() {
-  const { items, itemCount, subtotal, updateQuantity, removeFromCart } = useCart();
+  const { items, itemCount, subtotal, removeFromCart } = useCart();
   const { formatPrice } = useCurrency();
 
   return (
@@ -65,26 +65,6 @@ export default function CartPage() {
                     </div>
 
                     <div className="flex items-center justify-between mt-3">
-                      <div className="flex items-center border border-black/[0.08] rounded-btn">
-                        <button
-                          onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                          className="p-1.5 hover:bg-neutral-100 text-neutral-500 hover:text-black"
-                          aria-label="Decrease quantity"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="px-3 text-xs font-medium text-black">
-                          {item.quantity}
-                        </span>
-                        <button
-                          onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                          className="p-1.5 hover:bg-neutral-100 text-neutral-500 hover:text-black"
-                          aria-label="Increase quantity"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-
                       <button
                         onClick={() => removeFromCart(item.product.id)}
                         className="text-neutral-400 hover:text-red-600 transition-colors p-1"
@@ -109,32 +89,21 @@ export default function CartPage() {
                 <span className="text-emerald-600 font-medium">Instant (Free)</span>
               </div>
 
-              <div className="flex justify-between text-xs text-neutral-600">
-                <span>Included Resolutions</span>
-                <span className="font-mono text-black">4K / 5K / 6K</span>
-              </div>
-
               <div className="border-t border-black/[0.06] pt-3 flex justify-between items-baseline">
                 <span className="text-sm font-semibold text-black">Subtotal</span>
                 <span className="text-lg font-bold text-black">{formatPrice(subtotal)}</span>
               </div>
 
               <p className="text-[11px] text-neutral-400">
-                Digital files and lifetime download link delivered immediately to your email.
+                Private checkout test · No payment taken.
               </p>
 
-              <button
-                onClick={() => alert("Simulated Checkout: Ready for Shopify / Stripe production integration.")}
+              <Link href="/checkout"
                 className="w-full py-3.5 px-4 bg-black hover:bg-neutral-800 text-white font-medium text-xs rounded-btn transition-colors flex items-center justify-center gap-2 shadow-sm"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-400 pt-1">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>256-Bit SSL Encrypted Checkout</span>
-              </div>
+              </Link>
             </div>
           </div>
         )}

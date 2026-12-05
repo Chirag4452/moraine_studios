@@ -1,62 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Check } from "lucide-react";
 
 export function Footer() {
   const pathname = usePathname();
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !email.includes("@")) return;
-    setSubscribed(true);
-  };
 
   return (
     <footer className="w-full bg-[#1a1a1a] text-neutral-300">
       {/* Main Footer Content */}
       <div className={`${pathname?.startsWith("/collections/") ? "collection-shell" : ""} max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 py-12`}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {/* Column 1: Newsletter */}
           <div className="flex flex-col gap-3">
-            <h4 className="text-[15px] font-semibold text-white leading-snug">
-              Get money off by entering your email.
-            </h4>
-            <p className="text-[13px] text-neutral-400 leading-relaxed">
-              Sign up to your newsletter and receive a discount code and future offers.
-            </p>
-
-            {subscribed ? (
-              <div className="flex items-center gap-2 text-[13px] text-emerald-400 py-2">
-                <Check className="w-4 h-4" />
-                <span>You&apos;re subscribed! Check your email.</span>
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="mt-1">
-                <div className="flex border-b border-neutral-600 pb-2">
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email address"
-                    required
-                    className="flex-1 bg-transparent text-[13px] text-white placeholder-neutral-500 focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="p-1 text-neutral-400 hover:text-white transition-colors"
-                    aria-label="Subscribe"
-                  >
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </form>
-            )}
+            <Link href="/account" className="text-[15px] font-semibold text-white">My account</Link>
           </div>
 
           {/* Column 2: Links */}

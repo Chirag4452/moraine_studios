@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -12,7 +13,6 @@ export function CartDrawer() {
     isOpen,
     closeCart,
     subtotal,
-    updateQuantity,
     removeFromCart,
   } = useCart();
   const { formatPrice } = useCurrency();
@@ -62,13 +62,6 @@ export function CartDrawer() {
                 <h2 className="text-xl font-semibold text-black mb-3">
                   Your cart is empty
                 </h2>
-                <p className="text-[13px] text-neutral-500 mb-6">
-                  Have an account?{" "}
-                  <button className="text-black underline underline-offset-2">
-                    Log in
-                  </button>{" "}
-                  to check out faster.
-                </p>
                 <button
                   onClick={closeCart}
                   className="py-3 px-8 bg-black text-white text-[13px] font-medium rounded-md hover:bg-neutral-800 transition-colors"
@@ -109,31 +102,7 @@ export function CartDrawer() {
                         </div>
 
                         <div className="flex items-center justify-between mt-2">
-                          {/* Quantity stepper */}
-                          <div className="flex items-center border border-neutral-200 rounded">
-                            <button
-                              onClick={() =>
-                                updateQuantity(item.product.id, item.quantity - 1)
-                              }
-                              className="p-1.5 hover:bg-neutral-50 text-neutral-500 hover:text-black transition-colors"
-                              aria-label="Decrease quantity"
-                            >
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <span className="px-3 text-[13px] font-medium text-black">
-                              {item.quantity}
-                            </span>
-                            <button
-                              onClick={() =>
-                                updateQuantity(item.product.id, item.quantity + 1)
-                              }
-                              className="p-1.5 hover:bg-neutral-50 text-neutral-500 hover:text-black transition-colors"
-                              aria-label="Increase quantity"
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
-                          </div>
-
+                          <span className="text-xs text-neutral-500">Digital download</span>
                           <span className="text-[13px] font-medium text-black">
                             {formatPrice(item.product.price * item.quantity)}
                           </span>
@@ -157,18 +126,16 @@ export function CartDrawer() {
               </div>
 
               <p className="text-[11px] text-neutral-400">
-                Tax included. Shipping calculated at checkout.
+                Private checkout test
               </p>
 
-              <button
-                onClick={() => {
-                  alert("Checkout: Routes to Shopify/Stripe checkout.");
-                }}
+              <Link href="/checkout" onClick={closeCart}
                 className="w-full py-3.5 bg-black hover:bg-neutral-800 text-white font-medium text-[13px] rounded-md transition-colors flex items-center justify-center gap-2"
               >
                 <span>Check out</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </Link>
+              <button onClick={closeCart} className="text-sm underline underline-offset-4">Continue shopping</button>
             </div>
           )}
         </div>

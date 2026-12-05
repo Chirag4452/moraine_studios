@@ -134,3 +134,38 @@ body {
     letter-spacing: 0;
   }
 }
+
+.card-quick-add-label {
+  display: none;
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .card-quick-add {
+    height: 36px;
+    min-width: 36px;
+    padding-inline: 12px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .product-card:hover .card-quick-add,
+  .product-card:focus-within .card-quick-add {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .card-quick-add-label {
+    display: inline;
+    margin-left: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preview-crossfade {
+    animation: preview-dissolve 360ms ease-in-out both;
+  }
+  @keyframes preview-dissolve {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

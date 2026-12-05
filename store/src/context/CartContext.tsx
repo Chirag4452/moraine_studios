@@ -9,13 +9,13 @@ export interface CartItem {
 }
 
 interface CartContextType {
+  isHydrated: boolean;
   items: CartItem[];
   isOpen: boolean;
   itemCount: number;
   subtotal: number;
   addToCart: (product: Product) => void;
   removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   openCart: () => void;
   closeCart: () => void;
@@ -33,7 +33,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = localStorage.getItem("moraine_cart");
       if (saved) {
-        setItems(JSON.parse(saved));
+        const previous: CartItem[] = JSON.parse(saved);
+        setItems(previous.filter(item => item?.product?.id).map(item => ({ ...item, quantity: 1 })));
       }
     } catch {
       // ignore
@@ -55,13 +56,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const addToCart = (product: Product) => {
     setItems((prev) => {
       const existing = prev.find((i) => i.product.id === product.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.product.id === product.id
-            ? { ...i, quantity: i.quantity + 1 }
-            : i
-        );
-      }
+      if (existing) return prev;
       return [...prev, { product, quantity: 1 }];
     });
     setIsOpen(true);
@@ -69,16 +64,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const removeFromCart = (productId: string) => {
     setItems((prev) => prev.filter((i) => i.product.id !== productId));
-  };
-
-  const updateQuantity = (productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId);
-      return;
-    }
-    setItems((prev) =>
-      prev.map((i) => (i.product.id === productId ? { ...i, quantity } : i))
-    );
   };
 
   const clearCart = () => setItems([]);
@@ -94,13 +79,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   return (
     <CartContext.Provider
       value={{
+        isHydrated,
         items,
         isOpen,
         itemCount,
         subtotal,
         addToCart,
         removeFromCart,
-        updateQuantity,
         clearCart,
         openCart,
         closeCart,

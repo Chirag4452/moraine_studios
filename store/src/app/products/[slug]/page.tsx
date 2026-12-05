@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PRODUCTS } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { ProductGallery } from "@/components/ProductGallery";
 import { StickyProductDetails } from "@/components/StickyProductDetails";
 import { RelatedProducts } from "@/components/RelatedProducts";
@@ -18,7 +19,8 @@ interface ProductPageProps {
 }
 
 export default function ProductDetailPage({ params }: ProductPageProps) {
-  const product = PRODUCTS.find((p) => p.slug === params.slug);
+  const products = useCatalog();
+  const product = products.find((p) => p.slug === params.slug);
 
   if (!product) {
     notFound();
@@ -29,7 +31,7 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
   const [added, setAdded] = useState(false);
 
   // "You may also like" carousel state
-  const related = PRODUCTS.filter((p) => p.id !== product.id)
+  const related = products.filter((p) => p.id !== product.id)
     .sort((a, b) => Number(!!b.isFeatured) - Number(!!a.isFeatured))
     .slice(0, 8);
 
@@ -73,6 +75,8 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
             <h1 className="text-[22px] sm:text-[26px] font-semibold text-black tracking-tight leading-snug">
               {product.title}
             </h1>
+
+            {product.summary && <p className="text-base leading-relaxed text-neutral-600">{product.summary}</p>}
 
             {/* Price */}
             <div className="flex items-center gap-3">
@@ -129,18 +133,9 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
               )}
             </button>
 
-            {/* Buy with Shop */}
-            <button
-              className="w-full py-3.5 bg-[#5A31F4] hover:bg-[#4e28d9] text-white text-[13px] font-semibold
-                transition-colors duration-150 flex items-center justify-center gap-1.5 rounded-md"
-            >
-              Buy with <span className="font-bold italic tracking-tight">shop</span>
-            </button>
-
-            {/* More payment options */}
-            <p className="text-[12px] text-neutral-500 text-center underline underline-offset-2 cursor-pointer hover:text-neutral-700 transition-colors">
-              More payment options
-            </p>
+            <Link href={`/checkout?buy=${product.slug}`} className="block w-full rounded-md border border-neutral-800 py-3.5 text-center text-sm font-semibold hover:bg-neutral-50">
+              Buy now
+            </Link>
 
             {/* Description */}
             <div className="pt-4 border-t border-neutral-200 flex flex-col gap-3">
@@ -164,7 +159,7 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
             </div>
 
             {product.designs && <section aria-label="Wallpapers in this collection" className="flex flex-col gap-4 pt-4 border-t border-neutral-200">
-              <h2 className="text-[14px] font-medium text-black">Explore the landscapes</h2>
+              <h2 className="text-[14px] font-medium text-black">{product.designsHeading ?? "Explore the landscapes"}</h2>
               <dl className="space-y-4">
                 {product.designs.map(design => <div key={design.title}>
                   <dt className="text-[13px] font-medium text-neutral-900">{design.title}</dt>
